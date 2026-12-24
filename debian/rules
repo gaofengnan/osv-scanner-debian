@@ -1,0 +1,57 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+osv_scanner_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+# Upstream tags carry a "v" prefix (e.g. v2.8.1); the Linux assets are bare
+# binaries named osv-scanner_linux_<amd64|arm64>, checked against upstream's
+# osv-scanner_SHA256SUMS. Both are statically linked Go binaries, which is
+# why dh_shlibdeps is disabled.
+override_dh_auto_build:
+	@set -e; arch="$(DEB_HOST_ARCH)"; \
+	case "$$arch" in \
+		amd64) upstream_arch=amd64 ;; \
+		arm64) upstream_arch=arm64 ;; \
+		*) echo "Unsupported architecture: $$arch"; exit 1 ;; \
+	esac; \
+	osv_scanner_RELEASE="osv-scanner_linux_$$upstream_arch"; \
+	URL="https://github.com/google/osv-scanner/releases/download/v$(osv_scanner_VERSION)"; \
+	echo "Downloading $$osv_scanner_RELEASE for $(osv_scanner_VERSION)..."; \
+	rm -rf "$$osv_scanner_RELEASE"; \
+	mkdir -p "$$osv_scanner_RELEASE"; \
+	cd "$$osv_scanner_RELEASE"; \
+	wget -q "$$URL/$$osv_scanner_RELEASE"; \
+	wget -q -O SHA256SUMS "$$URL/osv-scanner_SHA256SUMS"; \
+	test "$$(grep -c " $$osv_scanner_RELEASE\$$" SHA256SUMS)" = 1; \
+	grep " $$osv_scanner_RELEASE\$$" SHA256SUMS | sha256sum -c --quiet -; \
+	rm -f SHA256SUMS; \
+	mv "$$osv_scanner_RELEASE" osv-scanner; \
+	chmod +x osv-scanner; \
+	cd ..; \
+	echo "$$osv_scanner_RELEASE" > .osv_scanner_release_name
+
+# osv-scanner has no self-updater and upstream ships no shell completions or
+# man page, so the binary goes straight into /usr/bin and nothing else.
+override_dh_auto_install:
+	@set -e; osv_scanner_RELEASE=$$(cat .osv_scanner_release_name); \
+	install -D -m 755 "$$osv_scanner_RELEASE/osv-scanner" debian/osv-scanner/usr/bin/osv-scanner
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	@if [ -f .osv_scanner_release_name ]; then \
+		osv_scanner_RELEASE=$$(cat .osv_scanner_release_name); \
+		rm -rf "$$osv_scanner_RELEASE" .osv_scanner_release_name || true; \
+	fi
+
+override_dh_strip:
+
+# Prebuilt Go release binaries: dwz cannot process them, and we do not want
+# to rewrite an upstream artifact anyway.
+override_dh_dwz:
+
+override_dh_shlibdeps:

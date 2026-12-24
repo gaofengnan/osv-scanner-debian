@@ -1,0 +1,31 @@
+Source: osv-scanner
+Section: devel
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Build-Depends: debhelper-compat (= 13), wget, ca-certificates
+Standards-Version: 4.6.2
+Homepage: https://google.github.io/osv-scanner/
+Rules-Requires-Root: no
+
+Package: osv-scanner
+Architecture: amd64 arm64
+Depends: ${misc:Depends}, ca-certificates
+Description: vulnerability scanner for dependencies, using OSV.dev data
+ osv-scanner finds known vulnerabilities in a project's dependencies. It
+ reads lockfiles and manifests (npm, pnpm, yarn, PyPI, Poetry, uv, Go
+ modules, Cargo, Maven, Gradle, NuGet, Composer, RubyGems and more), SBOMs,
+ git submodules and container images (Debian, Ubuntu, Alpine and other OS
+ packages included), and matches them against the OSV.dev database. It can
+ also check licences and suggest upgrades that fix vulnerable npm and Maven
+ dependencies (osv-scanner fix).
+ .
+ Network use: by default it sends package names and versions (never source
+ code) to the OSV.dev API at api.osv.dev, and resolves transitive Maven and
+ Python dependencies through deps.dev and the package registries. With
+ --offline it makes no network requests at all and scans against databases
+ downloaded beforehand (--offline-vulnerabilities
+ --download-offline-databases fetches them from OSV's public bucket).
+ .
+ Optional helpers: docker (or podman) to scan local images by name, and go
+ or cargo for call analysis. No shell completions are shipped upstream.
+ osv-scanner has no self-updater: updates come through apt.

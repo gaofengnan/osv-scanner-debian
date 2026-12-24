@@ -1,0 +1,36 @@
+osv-scanner (FULL_VERSION) stable; urgency=low
+
+  ## v2.8.1 (2026-12-22)
+
+  - Custom osv-scanner.json inputs are matched in ecosystems without a PURL
+    type.
+  - Results are reported for readable lockfiles when another -L path fails.
+  - Multiple --x-exclude glob and regex patterns are validated separately.
+  - No more panics on malformed Rust DWARF data, vendored code, yarn.lock or
+    Gemfile.lock; pnpm v9 dev dependency groups recovered; fewer NuGet false
+    positives in offline matching.
+
+  ## v2.8.0 (2026-12-17)
+
+  - New cyclonedx-1 output format (CycloneDX 1.7); the versioned
+    cyclonedx-1-4 to cyclonedx-1-7 formats are deprecated.
+  - HTML reports show the scanner version and no longer load external fonts
+    or stylesheets.
+  - Offline scanning streams the local database zips and uses less memory.
+  - Go and Rust call analysis is disabled under --offline, so offline scans
+    make no network requests.
+  - A 75-second response header timeout stops stalled requests from hanging
+    a scan.
+  - New experimental extractors (Leiningen, rebar.lock, Stack, Yarn PnP,
+    Composer installed, Conda environment.yml, Jenkins plugins, SBT).
+
+  ## v2.7.1 (2026-11-09)
+
+  - Table output prefers the ecosystem's own priority (such as Ubuntu
+    severity) when available; HTML reports gain a "Fix available" filter.
+  - Warnings for unused or expired [[PackageOverrides]] entries;
+    [[IgnoredVulns]] accepts EffectiveUntil (IgnoreUntil is deprecated).
+  - GitHub Actions annotations carry line numbers.
+
+  Older entries have been trimmed. The complete upstream changelog lives at
+  https://github.com/google/osv-scanner/releases
